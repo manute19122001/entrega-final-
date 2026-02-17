@@ -1,8 +1,19 @@
 
+// src/app.js
+
+// 1. ESTO SE MANTIENE COMO LA PRIMERA LÍNEA EJECUTABLE.
 require('dotenv').config();
+
+
+if (!process.env.JWT_SECRET) {
+  console.error('ERROR CRÍTICO: JWT_SECRET no se cargó desde el archivo .env. Asegúrese de que el archivo .env exista y esté configurado correctamente.');
+  process.exit(1); 
+}
+
 const mongoose = require('mongoose');
 const cookieParser = require('cookie-parser');
-const passport = require('./config/pass');
+
+
 const sessionsRouter = require('./routes/sessions');
 const productsRouter = require('./routes/products.router');
 const cartsRouter = require('./routes/CartRoutes');
@@ -26,7 +37,10 @@ app.use(express.json());
 
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
-app.use(passport.initialize());
+
+
+const passport = require('./config/pass')(process.env.JWT_SECRET); 
+app.use(passport.initialize()); 
 
 app.engine("handlebars", engine());
 app.set("view engine", "handlebars");
@@ -38,7 +52,7 @@ app.use('/api/products', productsRouter);
 app.use('/api/sessions', sessionsRouter);
 app.use('/api/carts', cartsRouter);
 
-const port = 3000;
+const port = 3000; 
 app.listen(port, () => {
   console.log(`Servidor escuchando en el puerto ${port}`);
   console.log(`Visita http://localhost:${port}`);
